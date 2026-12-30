@@ -1,1 +1,1 @@
-<?php require_once('config.php'); redirect('admin') ?>
+<?php require_once('config.php'); redirect('admin/') ?>

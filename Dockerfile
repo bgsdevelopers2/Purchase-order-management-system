@@ -9,14 +9,14 @@ RUN docker-php-ext-install mysqli
 # Copy application source into Apache DocumentRoot
 COPY purchase_order/ /var/www/html/
 
-# Allow .htaccess overrides
-RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+# Allow .htaccess overrides and prevent Apache from leaking internal $PORT (e.g. :10000) in redirects
+RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
+    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && echo "UseCanonicalName Off" >> /etc/apache2/apache2.conf \
+    && echo "UseCanonicalPhysicalPort Off" >> /etc/apache2/apache2.conf
 
 # Ensure uploads directory is writable by Apache
 RUN mkdir -p /var/www/html/uploads && chown -R www-data:www-data /var/www/html/uploads
-
-# Suppress Apache ServerName warning
-RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
 # Configure Apache to listen on Render's dynamic $PORT (defaults to 10000)
 EXPOSE 10000
